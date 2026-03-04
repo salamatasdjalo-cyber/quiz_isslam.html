@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Islâmico Avançado 🌙</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI', sans-serif;
+    background: radial-gradient(circle at top, #1e3c2f, #0f2027);
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    background:rgba(0,0,0,0.7);
+    padding:30px;
+    border-radius:20px;
+    width:95%;
+    max-width:750px;
+    box-shadow:0 0 25px gold;
+    text-align:center;
+}
+
+h1{
+    color:gold;
+}
+
+button{
+    display:block;
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.option{
+    background:#14532d;
+    color:white;
+}
+
+.option:hover{
+    background:#1e7f4f;
+}
+
+.correct{
+    background:#2ecc71 !important;
+}
+
+.wrong{
+    background:#e74c3c !important;
+}
+
+#progress{
+    height:8px;
+    background:gold;
+    width:0%;
+    border-radius:5px;
+    margin-bottom:15px;
+}
+
+.hidden{
+    display:none;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>🌙 Quiz Islâmico 🌙</h1>
+<div id="progress"></div>
+<h2 id="question"></h2>
+<div id="answers"></div>
+<p id="feedback"></p>
+<button id="nextBtn" class="hidden">Próxima ➜</button>
+</div>
+
+<script>
+
+const quiz = [
+
+{
+type:"multiple",
+question:"Qual é o grau de parentesco entre Mussa e Aarón?",
+answers:["Primos","Irmãos","Amigos","Tio e sobrinho"],
+correct:1,
+explanation:"Mussa (a.s) e Aarón (a.s) eram irmãos."
+},
+
+{
+type:"multiple",
+question:"Quais são os dois suras ensinados para proteção contra shaytan e mau-olhado?",
+answers:["Ikhlas e Fatiha","Falaq e Nass","Baqarah e Yasin","Kawthar e Asr"],
+correct:1,
+explanation:"Surah Falaq e Surah Nass são conhecidas como Al-Mu'awwidhatayn."
+},
+
+{
+type:"truefalse",
+question:"O anjo que vai soprar a trombeta no fim do mundo é Israfil.",
+correct:true,
+explanation:"Correto. O anjo responsável pela trombeta é Israfil."
+},
+
+{
+type:"multiple",
+question:"Quantas portas existem no Jannah?",
+answers:["6","7","8","9"],
+correct:2,
+explanation:"Existem 8 portas no Jannah."
+},
+
+{
+type:"multiple",
+question:"Qual surah não começa com Bismillah?",
+answers:["Falaq","Tauba","Ikhlas","Nass"],
+correct:1,
+explanation:"Surah Tauba é a única que não começa com Bismillah."
+},
+
+{
+type:"multiple",
+question:"Em que batalha os arqueiros desobedeceram o Profeta ﷺ?",
+answers:["Badr","Uhud","Khandaq","Hunayn"],
+correct:1,
+explanation:"Foi na batalha de Uhud."
+},
+
+{
+type:"multiple",
+question:"Qual é o nome completo de Abu Bakr (r.a)?",
+answers:[
+"Abdullah bin Abu Quhafah Usman",
+"Abdullah bin Umar",
+"Usman bin Affan",
+"Ali bin Abi Talib"
+],
+correct:0,
+explanation:"O nome completo de Abu Bakr Siddiq (r.a) era Abdullah bin Abu Quhafah Usman."
+},
+
+{
+type:"multiple",
+question:"Qual é o significado linguístico de Ramadan?",
+answers:["Perdão","Luz","Queimar (pecados)","Jejum"],
+correct:2,
+explanation:"Ramadan deriva de uma palavra que significa calor intenso ou queimar."
+},
+
+{
+type:"multiple",
+question:"Quem é o guardião de Jahanam?",
+answers:["Mikail","Israfil","Malik","Jibril"],
+correct:2,
+explanation:"O guardião do Inferno é o anjo Malik."
+},
+
+{
+type:"multiple",
+question:"Qual destes NÃO é direito de um muçulmano sobre o outro?",
+answers:[
+"Aceitar convite",
+"Participar no funeral",
+"Dar conselho sincero",
+"Emprestar dinheiro"
+],
+correct:3,
+explanation:"Emprestar dinheiro não é considerado um direito obrigatório."
+}
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+const questionEl = document.getElementById("question");
+const answersEl = document.getElementById("answers");
+const feedbackEl = document.getElementById("feedback");
+const nextBtn = document.getElementById("nextBtn");
+const progress = document.getElementById("progress");
+
+function loadQuestion(){
+    feedbackEl.textContent="";
+    nextBtn.classList.add("hidden");
+    answersEl.innerHTML="";
+
+    let q = quiz[currentQuestion];
+    questionEl.textContent = q.question;
+
+    if(q.type === "multiple"){
+        q.answers.forEach((answer,index)=>{
+            const btn = document.createElement("button");
+            btn.textContent = answer;
+            btn.classList.add("option");
+            btn.onclick = ()=>checkAnswer(index);
+            answersEl.appendChild(btn);
+        });
+    }
+
+    if(q.type === "truefalse"){
+        ["Verdadeiro","Falso"].forEach((text,index)=>{
+            const btn = document.createElement("button");
+            btn.textContent = text;
+            btn.classList.add("option");
+            btn.onclick = ()=>checkAnswer(index===0);
+            answersEl.appendChild(btn);
+        });
+    }
+
+    progress.style.width = (currentQuestion/quiz.length)*100 + "%";
+}
+
+function checkAnswer(answer){
+    let q = quiz[currentQuestion];
+    let correctAnswer = q.correct;
+
+    let buttons = document.querySelectorAll(".option");
+    buttons.forEach(btn=>btn.disabled=true);
+
+    if(answer === correctAnswer){
+        score++;
+        feedbackEl.innerHTML="✅ Correto!<br>"+q.explanation;
+    }else{
+        feedbackEl.innerHTML="❌ Errado!<br>"+q.explanation;
+    }
+
+    nextBtn.classList.remove("hidden");
+}
+
+nextBtn.onclick = ()=>{
+    currentQuestion++;
+    if(currentQuestion < quiz.length){
+        loadQuestion();
+    }else{
+        showResult();
+    }
+};
+
+function showResult(){
+    progress.style.width="100%";
+    questionEl.textContent="Quiz Finalizado 🌙";
+    answersEl.innerHTML="";
+    feedbackEl.innerHTML="Pontuação final: "+score+" / "+quiz.length+"<br><br>";
+
+    if(score === quiz.length){
+        feedbackEl.innerHTML += "🌟 MashaAllah! Conhecimento excelente!";
+    }else if(score >= quiz.length/2){
+        feedbackEl.innerHTML += "👍 Muito bom! Continue aprendendo!";
+    }else{
+        feedbackEl.innerHTML += "📖 Continue estudando e volte a tentar!";
+    }
+
+    nextBtn.classList.add("hidden");
+}
+
+loadQuestion();
+
+</script>
+</body>
+</html>
